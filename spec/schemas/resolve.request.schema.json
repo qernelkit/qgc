@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qernel.co/schemas/resolve.request.schema.json",
+  "title": "Resolve Request",
+  "description": "Schema for a dependency resolution request",
+  "type": "object",
+  "required": ["gadgets"],
+  "properties": {
+    "gadgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Gadget name"
+          },
+          "version": {
+            "type": "string",
+            "description": "Gadget version or version requirement"
+          }
+        }
+      },
+      "description": "List of gadgets to resolve"
+    }
+  }
+}

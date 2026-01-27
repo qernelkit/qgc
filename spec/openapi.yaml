@@ -1,0 +1,503 @@
+openapi: 3.1.0
+info:
+  title: QGC Registry API
+  description: API for the Quantum Gadget Compiler (QGC) registry
+  version: 0.1.0
+  contact:
+    name: Qernel
+    url: https://qernel.co
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+
+servers:
+  - url: https://zoo.qernel.co
+    description: Production registry
+
+paths:
+  /gadgets:
+    get:
+      summary: Search gadgets
+      description: Search for gadgets in the registry. Returns all gadgets if no query is provided.
+      operationId: searchGadgets
+      parameters:
+        - name: q
+          in: query
+          description: Search query (matches name, description, and tags)
+          required: false
+          schema:
+            type: string
+        - name: tags
+          in: query
+          description: Filter by tags (comma-separated)
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of results to return
+          required: false
+          schema:
+            type: integer
+            default: 100
+            minimum: 1
+            maximum: 1000
+        - name: offset
+          in: query
+          description: Offset for pagination
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+      responses:
+        '200':
+          description: List of gadget summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GadgetSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gadgets/{name}:
+    get:
+      summary: Get gadget manifest (latest version)
+      description: Get the manifest for the latest version of a gadget
+      operationId: getGadgetLatest
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Gadget name
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Gadget manifest
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Manifest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gadgets/{name}/{version}:
+    get:
+      summary: Get gadget manifest (specific version)
+      description: Get the manifest for a specific version of a gadget
+      operationId: getGadget
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Gadget name
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          description: Gadget version
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Gadget manifest
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Manifest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gadgets/{name}/{version}/artifact:
+    get:
+      summary: Download gadget artifact
+      description: Download the OpenQASM 3 artifact for a gadget
+      operationId: downloadArtifact
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Gadget name
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          description: Gadget version
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OpenQASM 3 artifact
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /compile:
+    post:
+      summary: Compile circuit
+      description: Compile a quantum circuit with gadget overrides
+      operationId: compile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompileRequest'
+      responses:
+        '200':
+          description: Compilation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompileResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Referenced gadget not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /resolve:
+    post:
+      summary: Resolve dependencies
+      description: Resolve gadget dependencies to exact versions and hashes
+      operationId: resolve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveRequest'
+      responses:
+        '200':
+          description: Resolution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolveResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Referenced gadget not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    GadgetSummary:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+          description: Gadget name
+        version:
+          type: string
+          description: Gadget version
+        description:
+          type: string
+          description: Short description
+        tags:
+          type: array
+          items:
+            type: string
+          description: Tags for categorization
+
+    GadgetInterface:
+      type: object
+      required:
+        - input_qubits
+        - output_qubits
+      properties:
+        input_qubits:
+          type: integer
+          minimum: 0
+        output_qubits:
+          type: integer
+          minimum: 0
+        classical_bits:
+          type: integer
+          minimum: 0
+          default: 0
+
+    GadgetDependency:
+      type: object
+      required:
+        - gadget
+        - version_req
+      properties:
+        gadget:
+          type: string
+        version_req:
+          type: string
+
+    MetricsHints:
+      type: object
+      properties:
+        t_count:
+          type: integer
+          minimum: 0
+        cnot_count:
+          type: integer
+          minimum: 0
+        depth:
+          type: integer
+          minimum: 0
+
+    Hashes:
+      type: object
+      required:
+        - sha256
+      properties:
+        sha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+
+    Manifest:
+      type: object
+      required:
+        - name
+        - version
+        - interface
+        - hashes
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        ir:
+          type: string
+          enum: [openqasm3]
+          default: openqasm3
+        description:
+          type: string
+        interface:
+          $ref: '#/components/schemas/GadgetInterface'
+        depends_on:
+          type: array
+          items:
+            $ref: '#/components/schemas/GadgetDependency'
+          default: []
+        metrics_hints:
+          $ref: '#/components/schemas/MetricsHints'
+        hashes:
+          $ref: '#/components/schemas/Hashes'
+        tags:
+          type: array
+          items:
+            type: string
+          default: []
+
+    GadgetRef:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+
+    InlineQasm:
+      type: object
+      required:
+        - qasm
+      properties:
+        qasm:
+          type: string
+
+    GadgetOverride:
+      type: object
+      required:
+        - target
+        - replacement
+      properties:
+        target:
+          type: string
+          description: The gadget placeholder to replace
+        replacement:
+          oneOf:
+            - $ref: '#/components/schemas/GadgetRef'
+            - $ref: '#/components/schemas/InlineQasm'
+
+    CompileRequest:
+      type: object
+      required:
+        - initial_qasm
+      properties:
+        initial_qasm:
+          type: string
+          description: The initial OpenQASM 3 circuit
+        gadget_overrides:
+          type: array
+          items:
+            $ref: '#/components/schemas/GadgetOverride'
+          default: []
+        mode:
+          type: string
+          enum: [baseline, optimize]
+          default: baseline
+        metrics:
+          type: array
+          items:
+            type: string
+            enum: [t_count, cnot_count, depth]
+          default: [t_count, cnot_count, depth]
+
+    CompileMetrics:
+      type: object
+      properties:
+        t_count:
+          type: integer
+          minimum: 0
+        cnot_count:
+          type: integer
+          minimum: 0
+        depth:
+          type: integer
+          minimum: 0
+
+    CompileReport:
+      type: object
+      required:
+        - metrics
+      properties:
+        metrics:
+          $ref: '#/components/schemas/CompileMetrics'
+        warnings:
+          type: array
+          items:
+            type: string
+          default: []
+        gadgets_used:
+          type: array
+          items:
+            type: string
+          default: []
+
+    Provenance:
+      type: object
+      required:
+        - registry_url
+        - compiled_at
+        - compiler_version
+      properties:
+        registry_url:
+          type: string
+          format: uri
+        compiled_at:
+          type: string
+          format: date-time
+        compiler_version:
+          type: string
+
+    CompileResponse:
+      type: object
+      required:
+        - compiled_qasm
+        - report
+        - provenance
+      properties:
+        compiled_qasm:
+          type: string
+        report:
+          $ref: '#/components/schemas/CompileReport'
+        provenance:
+          $ref: '#/components/schemas/Provenance'
+
+    ResolveRequest:
+      type: object
+      required:
+        - gadgets
+      properties:
+        gadgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/GadgetRef'
+
+    ResolvedGadget:
+      type: object
+      required:
+        - name
+        - version
+        - sha256
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        sha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+
+    ResolveResponse:
+      type: object
+      required:
+        - resolved
+      properties:
+        resolved:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResolvedGadget'
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

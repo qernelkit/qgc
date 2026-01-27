@@ -1,0 +1,19 @@
+[package]
+name = "qgc-lib"
+description = "Library for QGC - registry client, models, and caching"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+sha2.workspace = true
+dirs.workspace = true
+chrono.workspace = true
+hex.workspace = true

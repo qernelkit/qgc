@@ -1,0 +1,22 @@
+{
+  "initial_qasm": "examples/hhl/hhl_12q.qasm",
+  "gadget_overrides": [
+    {
+      "target": "qpe",
+      "gadget": "qpe-iterative",
+      "version": "1.0.0"
+    },
+    {
+      "target": "controlled_rotation",
+      "gadget": "crot-decomposed",
+      "version": "1.0.0"
+    },
+    {
+      "target": "hamiltonian_simulation",
+      "gadget": "trotter-suzuki-2nd",
+      "version": "1.0.0"
+    }
+  ],
+  "mode": "optimize",
+  "metrics": ["t_count", "cnot_count", "depth"]
+}

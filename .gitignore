@@ -44,3 +44,5 @@ old/
 
 # Ignore tests for now
 tests/
+archived/
+archived-new/

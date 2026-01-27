@@ -1,0 +1,17 @@
+{
+  "initial_qasm": "examples/hhl/hhl_4q.qasm",
+  "gadget_overrides": [
+    {
+      "target": "qpe",
+      "gadget": "qpe-iterative",
+      "version": "1.0.0"
+    },
+    {
+      "target": "controlled_rotation",
+      "gadget": "crot-decomposed",
+      "version": "1.0.0"
+    }
+  ],
+  "mode": "baseline",
+  "metrics": ["t_count", "cnot_count", "depth"]
+}

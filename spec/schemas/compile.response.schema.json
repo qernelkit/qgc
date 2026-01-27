@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qernel.co/schemas/compile.response.schema.json",
+  "title": "Compile Response",
+  "description": "Schema for a circuit compilation response",
+  "type": "object",
+  "required": ["compiled_qasm", "report", "provenance"],
+  "properties": {
+    "compiled_qasm": {
+      "type": "string",
+      "description": "The compiled OpenQASM 3 circuit"
+    },
+    "report": {
+      "type": "object",
+      "required": ["metrics"],
+      "properties": {
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "t_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Total T-gate count"
+            },
+            "cnot_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Total CNOT-gate count"
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Circuit depth"
+            }
+          },
+          "description": "Computed metrics for the compiled circuit"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Compilation warnings"
+        },
+        "gadgets_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of gadgets used in compilation"
+        }
+      },
+      "description": "Compilation report with metrics and diagnostics"
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["registry_url", "compiled_at", "compiler_version"],
+      "properties": {
+        "registry_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the registry used for compilation"
+        },
+        "compiled_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when compilation occurred"
+        },
+        "compiler_version": {
+          "type": "string",
+          "description": "Version of the compiler used"
+        }
+      },
+      "description": "Provenance information for the compiled output"
+    }
+  }
+}

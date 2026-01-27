@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qernel.co/schemas/compile.request.schema.json",
+  "title": "Compile Request",
+  "description": "Schema for a circuit compilation request",
+  "type": "object",
+  "required": ["initial_qasm"],
+  "properties": {
+    "initial_qasm": {
+      "type": "string",
+      "description": "The initial OpenQASM 3 circuit to compile"
+    },
+    "gadget_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "replacement"],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The gadget placeholder to replace"
+          },
+          "replacement": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["name", "version"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Registry gadget name"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Registry gadget version"
+                  }
+                },
+                "description": "Reference to a registry gadget"
+              },
+              {
+                "type": "object",
+                "required": ["qasm"],
+                "properties": {
+                  "qasm": {
+                    "type": "string",
+                    "description": "Inline OpenQASM 3 code"
+                  }
+                },
+                "description": "Inline QASM replacement"
+              }
+            ]
+          }
+        }
+      },
+      "default": [],
+      "description": "List of gadget overrides to apply"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["baseline", "optimize"],
+      "default": "baseline",
+      "description": "Compilation mode"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["t_count", "cnot_count", "depth"]
+      },
+      "default": ["t_count", "cnot_count", "depth"],
+      "description": "Metrics to compute for the compiled circuit"
+    }
+  }
+}

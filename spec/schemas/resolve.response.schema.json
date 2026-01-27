@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qernel.co/schemas/resolve.response.schema.json",
+  "title": "Resolve Response",
+  "description": "Schema for a dependency resolution response",
+  "type": "object",
+  "required": ["resolved"],
+  "properties": {
+    "resolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "sha256"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Resolved gadget name"
+          },
+          "version": {
+            "type": "string",
+            "description": "Resolved gadget version"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 hash of the gadget artifact"
+          }
+        }
+      },
+      "description": "List of resolved gadgets with their exact versions and hashes"
+    }
+  }
+}

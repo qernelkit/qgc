@@ -1,85 +1,24 @@
-[package]
-name = "qernel"
-version = "0.1.0-alpha"
-edition = "2024"
-description = "An agentic CLI to prototype and share quantum code."
-readme = "README.md"
-homepage = "https://qernel.sh"
-repository = "https://github.com/computabeast/qernel"
-license = "Apache-2.0"
-keywords = ["quantumcomputing", "cli", "quantum", "algorithms", "ai"]
-categories = ["command-line-utilities"]
-
-[dependencies]
-anyhow = "1"
-clap = { version = "4.5", features = ["derive"] }
-colored = "2"
-confy = "0.6"
-indicatif = "0.17"
-rpassword = "7"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-thiserror = "1"
-which = "6"
-owo-colors = "4"
-supports-color = "3"
-qernel-codex-core-shim = { path = "src/exe/core", version = "0.1.0-alpha" }
-qernel-apply-patch-shim = { path = "src/exe/apply-patch", version = "0.1.0-alpha" }
-async-channel = "2"
-crossbeam-channel = "0.5"
-reqwest = { workspace = true }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "process", "signal", "sync", "io-std", "io-util"] }
-shlex = "1"
-url = "2.5"
-regex = "1.11"
-serde_yaml = "0.9"
-chrono = { version = "0.4", features = ["serde"] }
-futures-util = "0.3"
-syntect = "5.3"
-base64 = "0.22"
-tree-sitter = "0.22"
-tree-sitter-python = "0.21"
-once_cell = "1"
-qernel-vision = { path = "vision", version = "0.1.0-alpha" }
-
-[dev-dependencies]
-tempfile = "3"
-pretty_assertions = "1"
-
 [workspace]
-members = [
-    ".",
-    "src/exe/apply-patch",
-    "src/exe/core",
-    "vision",
-]
+members = ["crates/qgc-lib", "crates/qgc-cli"]
+resolver = "2"
 
 [workspace.package]
-version = "0.1.0-alpha"
+version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
 
 [workspace.dependencies]
-anyhow = "1"
-thiserror = "1"
-similar = "2"
-tree-sitter = "0.22"
-tree-sitter-bash = "0.21"
-assert_cmd = "2"
-pretty_assertions = "1"
-tempfile = "3"
-sha1 = "0.10"
-uuid = { version = "1", features = ["v4"] }
-async-channel = "2"
-bytes = "1"
-libc = "0.2"
-serde = { version = "1", features = ["derive"] }
-tokio = { version = "1", features = ["io-std", "macros", "process", "rt-multi-thread", "signal", "io-util", "time", "sync"] }
-tracing = { version = "0.1", features = ["log"] }
-which = "6"
-shlex = "1"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2", "stream", "blocking"] }
-
-[workspace.lints.rust]
-unused_imports = "warn"
-unused_variables = "warn"
-dead_code = "warn"
+anyhow = "1.0"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sha2 = "0.10"
+dirs = "5"
+clap = { version = "4.5", features = ["derive"] }
+colored = "2"
+chrono = { version = "0.4", features = ["serde"] }
+walkdir = "2.5"
+hex = "0.4"

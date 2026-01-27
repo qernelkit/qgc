@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qernel.co/schemas/gadget.manifest.schema.json",
+  "title": "Gadget Manifest",
+  "description": "Schema for a quantum gadget manifest",
+  "type": "object",
+  "required": ["name", "version", "interface", "hashes"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$",
+      "description": "Kebab-case identifier for the gadget"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$",
+      "description": "Semantic version (e.g., 1.0.0, 2.1.0-alpha)"
+    },
+    "ir": {
+      "type": "string",
+      "enum": ["openqasm3"],
+      "default": "openqasm3",
+      "description": "Intermediate representation format"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the gadget"
+    },
+    "interface": {
+      "type": "object",
+      "required": ["input_qubits", "output_qubits"],
+      "properties": {
+        "input_qubits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of input qubits"
+        },
+        "output_qubits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of output qubits"
+        },
+        "classical_bits": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Number of classical bits"
+        }
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gadget", "version_req"],
+        "properties": {
+          "gadget": {
+            "type": "string",
+            "description": "Name of the dependent gadget"
+          },
+          "version_req": {
+            "type": "string",
+            "description": "Version requirement (semver range)"
+          }
+        }
+      },
+      "default": [],
+      "description": "List of gadget dependencies"
+    },
+    "metrics_hints": {
+      "type": "object",
+      "properties": {
+        "t_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Estimated T-gate count"
+        },
+        "cnot_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Estimated CNOT-gate count"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Estimated circuit depth"
+        }
+      },
+      "description": "Hints for expected circuit metrics"
+    },
+    "hashes": {
+      "type": "object",
+      "required": ["sha256"],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hash of the artifact"
+        }
+      },
+      "description": "Hash values for artifact verification"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Tags for categorization and search"
+    }
+  }
+}
