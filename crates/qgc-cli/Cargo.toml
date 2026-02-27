@@ -20,3 +20,5 @@ clap.workspace = true
 colored.workspace = true
 chrono.workspace = true
 walkdir.workspace = true
+dirs.workspace = true
+reqwest.workspace = true

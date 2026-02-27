@@ -55,6 +55,39 @@ enum Commands {
         value: Option<String>,
     },
 
+    /// Ingest a gadget from QASM and/or metadata
+    Ingest {
+        /// Path to OpenQASM file
+        #[arg(long = "qasm")]
+        qasm_file: Option<String>,
+
+        /// Path to metadata JSON file (freeform)
+        #[arg(long = "metadata")]
+        metadata_file: Option<String>,
+
+        /// Path to JSON blob file containing embedded QASM
+        #[arg(long = "json-blob")]
+        json_blob: Option<String>,
+
+        /// Dot-notation path to QASM field within blob (e.g., "circuit.qasm")
+        #[arg(long = "qasm-path")]
+        qasm_path: Option<String>,
+    },
+
+    /// Open a gadget in the beam playground for visualization
+    Viz {
+        /// Name of the gadget to visualize
+        name: String,
+
+        /// Gadget version (default: latest)
+        #[arg(long)]
+        version: Option<String>,
+
+        /// Backend port (default: 8765)
+        #[arg(long, default_value = "8765")]
+        port: u16,
+    },
+
     /// Compile a quantum circuit with gadget overrides
     Compile {
         /// Input OpenQASM 3 file
@@ -103,6 +136,25 @@ async fn main() -> Result<()> {
         Commands::Status => cmd::status::run().await,
         Commands::Config { key, value } => {
             cmd::config::run(key.as_deref(), value.as_deref()).await
+        }
+        Commands::Viz {
+            name,
+            version,
+            port,
+        } => cmd::viz::run(&name, version.as_deref(), port).await,
+        Commands::Ingest {
+            qasm_file,
+            metadata_file,
+            json_blob,
+            qasm_path,
+        } => {
+            cmd::ingest::run(cmd::ingest::IngestArgs {
+                qasm_file,
+                metadata_file,
+                json_blob,
+                qasm_path,
+            })
+            .await
         }
         Commands::Compile {
             initial_qasm,

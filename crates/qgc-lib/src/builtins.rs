@@ -27,14 +27,6 @@ static BUILTIN_GADGETS: &[(&str, &str, &str, &[&str], u32, u32)] = &[
         3,
         3,
     ),
-    (
-        "phase-kickback",
-        "1.0.0",
-        "Phase kickback pattern for phase estimation",
-        &["phase", "estimation"],
-        2,
-        2,
-    ),
 ];
 
 /// OpenQASM 3 code for built-in gadgets
@@ -59,18 +51,6 @@ gate ghz_state q0, q1, q2 {
     h q0;
     cx q0, q1;
     cx q1, q2;
-}
-"#,
-        "phase-kickback" => r#"// Phase kickback gadget
-// Applies controlled-U with phase kickback
-OPENQASM 3.0;
-include "stdgates.inc";
-
-gate phase_kickback control, target {
-    h control;
-    // Controlled operation placeholder
-    cx control, target;
-    h control;
 }
 "#,
         _ => "",

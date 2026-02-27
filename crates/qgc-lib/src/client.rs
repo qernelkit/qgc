@@ -5,7 +5,7 @@ use crate::cache::ArtifactCache;
 use crate::error::{QgcError, Result};
 use crate::models::{
     CompileRequest, CompileResponse, GadgetId, GadgetSummary, Manifest,
-    ResolveRequest, ResolveResponse,
+    ResolveRequest, ResolveResponse, IngestRequest, IngestResponse,
 };
 
 /// Client configuration
@@ -239,6 +239,25 @@ impl QgcClient {
 
         let resolve_response = response.json::<ResolveResponse>().await?;
         Ok(resolve_response)
+    }
+
+    /// Ingest a gadget from QASM and/or metadata
+    pub async fn ingest(&self, request: &IngestRequest) -> Result<IngestResponse> {
+        let url = format!(
+            "{}/ingest",
+            self.config.registry_url.trim_end_matches("/gadgets")
+        );
+
+        let response = self.http.post(&url).json(request).send().await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let message = response.text().await.unwrap_or_default();
+            return Err(QgcError::Registry { status, message });
+        }
+
+        let ingest_response = response.json::<IngestResponse>().await?;
+        Ok(ingest_response)
     }
 
     /// Get access to the artifact cache
